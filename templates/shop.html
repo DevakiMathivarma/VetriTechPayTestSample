@@ -1,0 +1,94 @@
+<!-- templates/shop.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Buy Products</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .product-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <h2 class="text-center mb-4">Buy Products</h2>
+    <div class="row">
+      {% for p in products %}
+        <div class="col-md-4 mb-4">
+          <div class="card product-card">
+            <img src="{{ p.image_url }}" class="card-img-top" alt="{{ p.name }}">
+            <div class="card-body">
+              <h5 class="card-title">{{ p.name }}</h5>
+              <p class="card-text">{{ p.description }}</p>
+              <p class="price" 
+  data-price="{{ '%.2f'|format(p.price) }}" ><strong>${{ "%.2f"|format(p.price / 100) }}</strong></p>
+            
+                <input type="hidden" name="product_id" value="{{ p.id }}">
+                <input type="hidden" name="quantity" value="1">
+              <button class="btn btn-success w-100 vtsPayBtn" 
+        data-price="{{ p.price }}" 
+        data-name="{{ p.name }}">
+  Buy Now
+</button>
+             
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+   <script src="https://unpkg.com/qrious/dist/qrious.min.js"></script>
+     <script src="https://vetritechpay-1.onrender.com/static/js/vpay.js"></script>
+
+
+ <script>
+  // Base URL for your Django backend
+  const priceElement = document.querySelector('.price');
+const priceValue = parseFloat(priceElement.dataset.price);
+
+console.log(priceValue); // example: 49.99
+
+  const amounttest="";
+  const API_BASE = "https://vetritechpay-1.onrender.com";
+
+  document.addEventListener("DOMContentLoaded", function () {
+  const buttons = document.querySelectorAll(".vtsPayBtn");
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", function () {
+      const priceValue = parseFloat(this.dataset.price); // price of THIS product
+      const productName = this.dataset.name;
+
+      const opts = {
+        key: "vpay_test_pub_gPrv0Yu2fpZpyWATWDO0X0JGtHHFBkmf",
+        amount: priceValue,       // dynamic per product
+        currency: "INR",
+
+        customer: { name: productName },
+
+        createPaymentEndpoint:  `${API_BASE}/api/v1/create-payment/`,
+        captureEndpoint:        `${API_BASE}/api/v1/capture-payment/`,
+        upiEndpoint:            `${API_BASE}/api/v1/create-upi-collect/`,
+        netbankingEndpoint:     `${API_BASE}/api/v1/create-netbanking/`,
+        getQREndpoint:          `${API_BASE}/api/v1/get-qr/`,
+        verifyOtpEndpoint:      `${API_BASE}/api/v1/verify-otp/`,
+        paymentStatusEndpoint:  `${API_BASE}/api/v1/payment-status/`,
+      };
+
+      if (typeof window.VPayCheckout === "function") {
+        window.VPayCheckout(opts);
+      } else {
+        alert("VPay script not loaded.");
+      }
+    });
+  });
+});
+
+</script>
+
+</body>
+</html>
+

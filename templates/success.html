@@ -1,0 +1,6 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h3 class="text-success">✅ Payment Successful</h3>
+<p>Thank you! You have been charged ${{ '%.2f' % amount }}.</p>
+<a href="/" class="btn btn-primary mt-3">Back to Shop</a>
+{% endblock %}
